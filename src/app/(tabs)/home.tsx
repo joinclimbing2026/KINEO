@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { Hold } from '@/components/Holds';
@@ -11,6 +11,7 @@ import { computeStats, periodRange } from '@/lib/stats';
 import { FLAGS } from '@/lib/flags';
 import { useT } from '@/lib/i18n';
 import { gymOf, useApp } from '@/lib/store';
+import { refreshFeed } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
 export default function Home() {
@@ -20,9 +21,20 @@ export default function Home() {
   const profile = useApp((s) => s.profile);
   const gyms = useApp((s) => s.gyms);
   const home = gymOf(gyms, profile.homeGymId);
+  const hasPosts = useApp((s) => s.posts.length > 0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [feedErr, setFeedErr] = useState(false);
+  const reload = useCallback(async () => {
+    setRefreshing(true);
+    let ok = false;
+    try { ok = await refreshFeed(); } catch { ok = false; }
+    setFeedErr(!ok);
+    setRefreshing(false);
+  }, []);
+  useEffect(() => { if (!hasPosts) reload(); }, []); // first load only when the cache is empty
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 130, gap: 16 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 130, gap: 16 }} refreshControl={<RefreshControl refreshing={refreshing && hasPosts} onRefresh={reload} />}>
         <Row gap={12} style={{ paddingHorizontal: 20 }}>
           <Pressable onPress={() => router.push('/(tabs)/profile')} style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: c.sun }}>
             <Avatar cfg={profile.avatar} crop="bust" size={52} />
@@ -42,13 +54,14 @@ export default function Home() {
         <View style={{ paddingHorizontal: 20 }}>
           <Segmented value={tab} onChange={setTab} options={[{ k: 'feed', label: t('tabCommunity') }, { k: 'me', label: t('tabMe') }]} />
         </View>
-        {tab === 'feed' ? <Community /> : <Me />}
+        {tab === 'feed' ? <Community loading={refreshing} error={feedErr} onRetry={reload} /> : <Me />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Community() {
+function Community({ loading, error, onRetry }: { loading: boolean; error: boolean; onRetry: () => void }) {
+  const { c } = useTheme();
   const t = useT();
   const posts = useApp((s) => s.posts);
   const gyms = useApp((s) => s.gyms);
@@ -64,6 +77,18 @@ function Community() {
         {gyms.map((g) => <Chip key={g.id} label={g.name} on={gym === g.id} onPress={() => setGym(g.id)} />)}
       </ScrollView>
       <View style={{ gap: 14, paddingHorizontal: 16 }}>
+        {error ? (
+          <Card style={{ alignItems: 'center', gap: 8 }}>
+            <Txt color={c.ink2} center>{t('syncErr')}</Txt>
+            <Button title={t('feedRetry')} kind="secondary" size="sm" onPress={onRetry} />
+          </Card>
+        ) : null}
+        {loading && list.length === 0 && !error ? (
+          <View style={{ alignItems: 'center', gap: 8, padding: 30 }}><ActivityIndicator color={c.brand} /><Txt color={c.ink2}>{t('feedLoading')}</Txt></View>
+        ) : null}
+        {!loading && !error && list.length === 0 ? (
+          <View style={{ alignItems: 'center', gap: 6, padding: 30 }}><Txt w={800} size={18} center>{t('feedEmptyT')}</Txt><Txt color={c.ink2} center>{t('feedEmptyS')}</Txt></View>
+        ) : null}
         {list.map((p) => <PostCard key={p.id} route={p} gym={gymOf(gyms, p.gymId)} name={(authors[p.userId] ?? USERS[p.userId])?.name ?? '?'} av={(authors[p.userId] ?? USERS[p.userId])?.av} userId={p.userId} comments={p.comments} />)}
       </View>
     </View>
