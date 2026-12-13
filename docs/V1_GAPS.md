@@ -31,3 +31,11 @@
 ## อัปเดต: email OTP ปิด (ผู้ใช้สั่ง)
 - `FLAGS.emailOtp=false`: หน้า login มีเฉพาะ Google + Apple (mock ในโหมดสาธิต) เปิดคืนได้ด้วย flag
 - ต้องมีทางให้ reviewer เข้าแอป: Apple ต้องการบัญชีทดสอบ/โหมด demo; ทางเลือก = เปิดล็อกอินอีเมล+รหัสผ่านซ่อน (ยังไม่ได้ทำ ต้องให้ผู้ใช้เลือก)
+
+## อัปเดต 13 ธ.ค. (รอบ Supabase)
+- ต่อ Supabase จริงแล้ว (src/lib/remote.ts + sync.ts): profile/health, gyms, routes (สร้าง/แก้), feed + cheers, report/block/unblock, ลบบัญชี (reauth <10 นาที); ทดสอบสัญญากับบัญชี reviewer แล้ว (insert/patch/filter/cheer/profile update ผ่าน)
+- release build ไม่มี env = แอปแสดงหน้า "แอปยังไม่ได้ตั้งค่า" ไม่เข้าโหมด demo (DEMO_MODE เฉพาะ __DEV__)
+- Google/Apple: โหมดจริงจะไม่ปลอม session (แสดง "ยังไม่เปิดใช้งาน") จนกว่าจะตั้ง provider
+- ล็อกอิน reviewer (อีเมล+รหัสผ่าน): แตะจิ้งจอกบนหน้า login 7 ครั้ง (FLAGS.reviewerLogin)
+- สถิติโปรไฟล์/การ์ดสัปดาห์: คำนวณจาก routes จริง (src/lib/stats.ts โดย DEV)
+- ยังเหลือ: Google/Apple sign-in จริง, strengths/weaknesses ≥5 เส้น, pull-to-refresh/error state ของ feed, analytics/crash, SecureStore, ทดสอบเครื่องจริง

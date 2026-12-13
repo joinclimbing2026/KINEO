@@ -15,7 +15,7 @@ export default function LogRoute() {
   const gyms = useApp((s) => s.gyms);
   const homeGym = useApp((s) => s.profile.homeGymId);
   const autoShare = useApp((s) => s.settings.autoShare);
-  const [gymId, setGymId] = useState(homeGym);
+  const [gymId, setGymId] = useState(gyms.some((g) => g.id === homeGym) ? homeGym : (gyms[0]?.id ?? homeGym));
   const gym = gymOf(gyms, gymId);
   const defaults = (g = gym) => (g.grading === 'circuit' ? 6 : g.grading === 'color' ? 0 : 4);
   const [grade, setGrade] = useState(defaults());

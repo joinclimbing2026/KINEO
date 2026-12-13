@@ -7,6 +7,7 @@ import { Hold } from '@/components/Holds';
 import { PostCard } from '@/components/PostCard';
 import { Button, Card, Chip, GradeBadge, Icon, Row, Segmented, Txt } from '@/components/ui';
 import { USERS } from '@/lib/data';
+import { computeStats, periodRange } from '@/lib/stats';
 import { FLAGS } from '@/lib/flags';
 import { useT } from '@/lib/i18n';
 import { gymOf, useApp } from '@/lib/store';
@@ -81,16 +82,16 @@ function Me() {
   const posts = routes.filter((r) => r.status !== 'project');
   const shown = posts.filter((r) => filter === 'all' || (filter === 'pub' ? r.shared : !r.shared));
 
-  // Week: Mon..Sun counts. Sample baseline + routes logged in the last 7 days.
+  // Week (Mon..Sun, device timezone): real counts from my routes.
   const week = useMemo(() => {
-    const base = [3, 4, 0, 2, 0, 3, 0];
+    const [ws, we] = periodRange('week');
+    const inW = routes.filter((r) => r.createdAt >= ws && r.createdAt < we);
+    const base = [0, 0, 0, 0, 0, 0, 0];
+    inW.forEach((r) => { base[(new Date(r.createdAt).getDay() + 6) % 7] += 1; });
     const today = (new Date().getDay() + 6) % 7;
-    const fresh = routes.filter((r) => r.id.startsWith('u-') && new Date(r.createdAt).toDateString() === new Date().toDateString()).length;
-    base[today] += fresh;
-    const total = base.reduce((a, b) => a + b, 0);
-    const sent = Math.max(0, total - projects.length - 1);
-    return { base, today, total, sent, days: base.filter((x) => x > 0).length, max: Math.max(...base, 1) };
-  }, [routes, projects.length]);
+    const st = computeStats(routes, 'week');
+    return { base, today, total: inW.length, sent: st.tops, days: st.days, max: Math.max(...base, 1) };
+  }, [routes]);
   const days = t.lang === 'th' ? ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   if (routes.length === 0) {

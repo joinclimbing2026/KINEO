@@ -173,5 +173,6 @@ export const useApp = create<State>()(
 );
 
 /** Helpers */
-export const gymOf = (gyms: Gym[], id: string) => gyms.find((g) => g.id === id) ?? gyms[0];
+const NO_GYM: Gym = { id: '', name: '–', area: '', grading: 'v', routes: 0 };
+export const gymOf = (gyms: Gym[], id: string): Gym => gyms.find((g) => g.id === id) ?? gyms[0] ?? NO_GYM;
 export const ageFrom = (dob: string) => (Date.now() - new Date(dob + 'T00:00:00').getTime()) / 31557600000;
