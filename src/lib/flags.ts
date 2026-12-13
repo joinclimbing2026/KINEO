@@ -4,7 +4,7 @@
  */
 export const FLAGS = {
   // auth
-  emailOtp: true,   // v1: email one-time code
+  emailOtp: false,  // OFF by user decision (13 Dec 2026); set true to bring back email one-time code
   phoneOtp: false,  // deferred: no SMS provider yet
   // features removed from the first release
   pro: false,       // paywall, Pro pill, locked stats, membership card

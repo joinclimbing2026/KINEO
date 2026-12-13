@@ -3,7 +3,7 @@
 
 ## ทำแล้วในสำเนานี้ (ไม่ใช้ระบบภายนอก)
 - `src/lib/flags.ts` feature flags (เปิดคืนได้): phoneOtp, pro, ai, board, sportSwitch, analytics, clips, comments, moderation
-- Email OTP (demo mode ใช้ได้ทันที, Supabase `signInWithOtp({email})`), phone OTP ปิดไว้, ปุ่ม Apple แสดงเฉพาะ iOS/web, Terms/Privacy เปิด URL (placeholder)
+- Email OTP (ตอนนี้ปิดด้วย flag emailOtp=false ตามผู้ใช้; login เหลือ Google + Apple; demo mode ใช้ได้ทันที, Supabase `signInWithOtp({email})`), phone OTP ปิดไว้, ปุ่ม Apple แสดงเฉพาะ iOS/web, Terms/Privacy เปิด URL (placeholder)
 - OTP hint 123456 แสดงเฉพาะ `__DEV__` + demo mode
 - ซ่อน: leaderboard tab, ปุ่ม Ask Kineo, paywall/membership/ล็อก Pro (โปรไฟล์เหลือสัปดาห์), sport switcher, คลิป, Beta chat, hideBoard toggle
 - report/block: เมนู "…" บนโพสต์คนอื่น (Report 5 เหตุผล, Block + confirm), ซ่อนโพสต์ของคนที่ block/รายงาน, หน้า Blocked users ใน Settings (mock; มีฟังก์ชัน `reportPost/blockUser/unblockUser` ใน auth.ts เรียก RPC `report_post/block_user/unblock_user` ที่ BE ต้องทำ)
@@ -27,3 +27,7 @@
 12. Git: "1 commit" เป็นเพียง template Expo เดิม โค้ดจริงทั้งหมด (src/, supabase/ ฯลฯ) ยัง untracked ต้อง commit ก่อนมี remote
 13. สี/ฟอนต์ในแอปใช้ brand book v1 (#2265C2, Mitr+Nunito) ต่างจาก handoff เดิม (#0265C2, Plex Sans Thai) ที่ใช้ทำไอคอน/screenshot ใน store-assets ต้องทำใหม่ตาม brand ใหม่
 14. ยังไม่ได้ทดสอบบน simulator/เครื่องจริง (เครื่องนี้ไม่มี) ทำแค่ typecheck + Metro bundle Android สำเร็จ
+
+## อัปเดต: email OTP ปิด (ผู้ใช้สั่ง)
+- `FLAGS.emailOtp=false`: หน้า login มีเฉพาะ Google + Apple (mock ในโหมดสาธิต) เปิดคืนได้ด้วย flag
+- ต้องมีทางให้ reviewer เข้าแอป: Apple ต้องการบัญชีทดสอบ/โหมด demo; ทางเลือก = เปิดล็อกอินอีเมล+รหัสผ่านซ่อน (ยังไม่ได้ทำ ต้องให้ผู้ใช้เลือก)
