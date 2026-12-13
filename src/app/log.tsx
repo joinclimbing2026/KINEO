@@ -36,12 +36,16 @@ export default function LogRoute() {
   const toggle = (list: string[], set: (v: string[]) => void, v: string, max = 99) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : list.length >= max ? list : [...list, v]);
 
-  const save = () => {
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (saving) return;
     if (styles.length === 0) return setErr(t('errStyle'));
     if (!isClean(note)) return setErr(t('filterErr'));
-    const r = { id: 'u-' + Date.now(), gymId, grade, hold, styles, holdTypes, status, attempts: status === 'flash' ? 1 : attempts, clips: 0, note: note.trim(), shared: share, createdAt: Date.now() };
-    useApp.getState().addRoute(r);
-    router.replace({ pathname: '/celebrate', params: { id: r.id } });
+    setSaving(true);
+    const res = await useApp.getState().addRoute({ gymId, grade, hold, styles, holdTypes, status, attempts: status === 'flash' ? 1 : attempts, note: note.trim(), shared: share });
+    setSaving(false);
+    if (!res.ok || !res.route) return setErr(/content_not_allowed/.test(res.error ?? '') ? t('filterErr') : t('saveErr'));
+    router.replace({ pathname: '/celebrate', params: { id: res.route.id } });
   };
 
   const circuitPicker = useMemo(() => (

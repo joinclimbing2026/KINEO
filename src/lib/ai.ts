@@ -10,6 +10,8 @@ export async function askKineo(lang: 'th' | 'en', question: string, history: { f
   if (supabase) {
     const { data, error } = await supabase.functions.invoke('ask-kineo', { body: { lang, question, history } });
     if (!error && data?.answer) return data.answer as string;
+    // Never show a made-up answer when the real service fails.
+    throw new Error(error?.message ?? 'ask_kineo_failed');
   }
   await new Promise((r) => setTimeout(r, 1100));
   const S = STRINGS[lang];

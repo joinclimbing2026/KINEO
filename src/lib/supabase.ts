@@ -14,4 +14,6 @@ export const supabase: SupabaseClient | null = url && anon
   ? createClient(url, anon, { auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } })
   : null;
 
-export const DEMO_MODE = !supabase;
+/** Demo mode (mock data, OTP 123456) exists ONLY in dev builds. A release build without env is a config error (see CONFIG_ERROR), never a demo. */
+export const DEMO_MODE = !supabase && __DEV__;
+export const CONFIG_ERROR = !supabase && !__DEV__;

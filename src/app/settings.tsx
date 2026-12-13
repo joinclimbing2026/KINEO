@@ -6,6 +6,7 @@ import { FoxIcon } from '@/components/Fox';
 import { Button, Card, Icon, ProPill, Row, Screen, Segmented, Toggle, TopBar, Txt } from '@/components/ui';
 import { deleteAccount, signOut } from '@/lib/auth';
 import { FLAGS, LINKS } from '@/lib/flags';
+import { REMOTE } from '@/lib/remote';
 import { useT, type Key } from '@/lib/i18n';
 import { gymOf, useApp, type Theme } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -29,7 +30,7 @@ export default function Settings() {
   const confirmDelete = () => {
     const doIt = async () => {
       const res = await deleteAccount();
-      if (!res.ok) { s.showToast(t('deleteFail')); return; }
+      if (!res.ok) { s.showToast(t(res.error === 'reauth_required' ? 'reauth' : 'deleteFail')); return; }
       await signOut(); s.resetAll(); s.showToast(t('deleted')); router.replace('/login');
     };
     if (Platform.OS === 'web') return doIt();
@@ -92,7 +93,7 @@ export default function Settings() {
       <Card style={{ padding: 0 }}>
         {row(t('homeGym'), gymOf(s.gyms, p.homeGymId).name, () => router.push('/home-gym'))}
         {FLAGS.moderation ? row(t('blockedUsers'), s.blocked.length ? String(s.blocked.length) : '', () => router.push('/blocked')) : null}
-        {row(t('signOut'), '', async () => { await signOut(); useApp.setState({ signedIn: false }); router.replace('/login'); }, true)}
+        {row(t('signOut'), '', async () => { await signOut(); if (REMOTE) s.resetAll(); else useApp.setState({ signedIn: false }); router.replace('/login'); }, true)}
       </Card>
       {section('more')}
       <Card style={{ padding: 0 }}>

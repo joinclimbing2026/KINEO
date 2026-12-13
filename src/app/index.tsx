@@ -4,7 +4,9 @@ import { Animated, Pressable, View } from 'react-native';
 import { Fox, Wordmark } from '@/components/Fox';
 import { Txt } from '@/components/ui';
 import { useT } from '@/lib/i18n';
+import { REMOTE } from '@/lib/remote';
 import { useApp } from '@/lib/store';
+import { syncAll } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
 /** Brand splash → login / onboarding / home. */
@@ -12,9 +14,13 @@ export default function Splash() {
   const { c } = useTheme();
   const t = useT();
   const done = useRef(false);
-  const go = () => {
+  const go = async () => {
     if (done.current) return;
     done.current = true;
+    if (REMOTE) {
+      const has = await syncAll(); // false = no session
+      if (!has) useApp.setState({ signedIn: false });
+    }
     const s = useApp.getState();
     router.replace(!s.signedIn ? '/login' : !s.onboarded ? '/onboarding/about' : '/(tabs)/home');
   };

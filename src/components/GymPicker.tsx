@@ -22,17 +22,17 @@ export function GymPicker({ mode = 'onboarding' }: { mode?: 'onboarding' | 'sett
   const list = useMemo(() => gyms.filter((g) => !q || (g.name + g.area).toLowerCase().includes(q.toLowerCase())), [gyms, q]);
   const sysLabel = (g: Grading) => t(g === 'v' ? 'sysV' : g === 'color' ? 'sysColor' : 'sysCircuit');
 
-  const finish = () => {
+  const finish = async () => {
     if (mode === 'settings') return router.back();
-    useApp.setState({ onboarded: true });
+    await useApp.getState().finishOnboarding();
     router.replace('/(tabs)/home');
     setTimeout(() => router.push({ pathname: '/log', params: { first: '1' } }), 350);
   };
-  const saveGym = () => {
+  const saveGym = async () => {
     if (!ng.name.trim() || !ng.area.trim()) return setErr(t.lang === 'th' ? 'ใส่ชื่อยิมกับเขตหรือจังหวัดก่อน' : 'Add the gym name and area first');
     if (ng.grading === 'color' && ng.colors.length < 2) return setErr(t.lang === 'th' ? 'เลือกสีอย่างน้อย 2 สี เรียงจากง่ายไปยาก' : 'Pick at least 2 colors, easiest to hardest');
-    const id = 'g' + Date.now();
-    addGym({ id, name: ng.name.trim(), area: ng.area.trim(), grading: ng.grading, colors: ng.grading === 'color' ? ng.colors : undefined, routes: 0 });
+    const id = await addGym({ name: ng.name.trim(), area: ng.area.trim(), grading: ng.grading, colors: ng.grading === 'color' ? ng.colors : undefined });
+    if (!id) return setErr(t('saveErr'));
     setProfile({ homeGymId: id });
     setAdding(false); setErr(null);
   };

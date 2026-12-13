@@ -51,6 +51,7 @@ function Community() {
   const t = useT();
   const posts = useApp((s) => s.posts);
   const gyms = useApp((s) => s.gyms);
+  const authors = useApp((s) => s.authors);
   const blocked = useApp((s) => s.blocked);
   const reported = useApp((s) => s.reported);
   const [gym, setGym] = useState('all');
@@ -62,7 +63,7 @@ function Community() {
         {gyms.map((g) => <Chip key={g.id} label={g.name} on={gym === g.id} onPress={() => setGym(g.id)} />)}
       </ScrollView>
       <View style={{ gap: 14, paddingHorizontal: 16 }}>
-        {list.map((p) => <PostCard key={p.id} route={p} gym={gymOf(gyms, p.gymId)} name={USERS[p.userId]?.name ?? '?'} av={USERS[p.userId]?.av} userId={p.userId} comments={p.comments} />)}
+        {list.map((p) => <PostCard key={p.id} route={p} gym={gymOf(gyms, p.gymId)} name={(authors[p.userId] ?? USERS[p.userId])?.name ?? '?'} av={(authors[p.userId] ?? USERS[p.userId])?.av} userId={p.userId} comments={p.comments} />)}
       </View>
     </View>
   );

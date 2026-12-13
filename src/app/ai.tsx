@@ -27,7 +27,8 @@ export default function AskKineo() {
     if (!text || typing) return;
     const next = [...msgs, { from: 'me' as const, t: text }];
     setMsgs(next); setDraft(''); setTyping(true);
-    const a = await askKineo(t.lang, text, next, health);
+    let a: string;
+    try { a = await askKineo(t.lang, text, next, health); } catch { a = t('aiError'); }
     setTyping(false);
     setMsgs((m) => [...m, { from: 'bot', t: a }]);
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);

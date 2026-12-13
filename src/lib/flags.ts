@@ -17,6 +17,8 @@ export const FLAGS = {
   comments: false,  // "Beta" chat
   // safety (Apple 1.2)
   moderation: true, // report / block / content filter / contact info
+  // hidden reviewer sign-in (email+password): tap the fox 7 times on the login screen. For Apple/Google review accounts only.
+  reviewerLogin: true,
   // dev only: tap-to-fill demo OTP, only ever visible in __DEV__ builds without Supabase
   devOtpHint: __DEV__,
 } as const;

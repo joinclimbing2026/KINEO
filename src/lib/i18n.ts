@@ -77,6 +77,9 @@ const en = {
   block: 'Block this user', blockT: 'Block {n}?', blockS: "You won't see their posts any more. You can unblock in Settings.", blockedToast: 'User blocked', unblock: 'Unblock', blockedUsers: 'Blocked users', noBlocked: 'No blocked users',
   filterErr: 'Please remove inappropriate words', contact: 'Contact support', termsL: 'Terms of Use', privacyL: 'Privacy Policy', deleteAcct: 'Delete account and all data', deleteAcctAsk: 'Delete your account and all data? This cannot be undone.', deleteFail: "Couldn't delete the account. Try again.", more: 'More',
   attemptsOnly: '{n} attempts',
+  aiError: "Kineo couldn't answer right now. Please try again.",
+  reviewerLogin: 'Reviewer sign-in', password: 'Password', signIn: 'Sign in', signInErr: 'Sign-in failed. Check your email and password.', oauthSoon: 'This sign-in is not available yet',
+  reauth: 'For security, sign in again, then delete the account within 10 minutes.', logMore: 'Log {n} more routes', sendRate: 'send rate', cfgErrT: 'App is not configured', cfgErrS: 'This build has no server settings. Please install the official version.', syncErr: "Couldn't sync. Pull to retry.", saveErr: "Couldn't save. Try again.", blockErr: "Couldn't block. Try again.", reportErr: "Couldn't send the report. Try again.",
   soonToast: 'Coming soon', linkToast: 'Opens the web page (prototype)',
 };
 export type Key = keyof typeof en;
@@ -158,6 +161,9 @@ const th: Record<Key, string> = {
   block: 'บล็อกผู้ใช้นี้', blockT: 'บล็อก {n}?', blockS: 'คุณจะไม่เห็นโพสต์ของเขาอีก ยกเลิกบล็อกได้ในตั้งค่า', blockedToast: 'บล็อกแล้ว', unblock: 'เลิกบล็อก', blockedUsers: 'ผู้ใช้ที่บล็อก', noBlocked: 'ยังไม่มีผู้ใช้ที่บล็อก',
   filterErr: 'กรุณาเอาคำไม่เหมาะสมออก', contact: 'ติดต่อเรา', termsL: 'ข้อกำหนดการใช้งาน', privacyL: 'นโยบายความเป็นส่วนตัว', deleteAcct: 'ลบบัญชีและข้อมูลทั้งหมด', deleteAcctAsk: 'ลบบัญชีและข้อมูลทั้งหมด? ย้อนกลับไม่ได้', deleteFail: 'ลบบัญชีไม่สำเร็จ ลองอีกครั้ง', more: 'เพิ่มเติม',
   attemptsOnly: '{n} ครั้ง',
+  aiError: 'Kineo ตอบไม่ได้ในตอนนี้ ลองใหม่อีกครั้ง',
+  reviewerLogin: 'ล็อกอินสำหรับผู้ตรวจสอบ', password: 'รหัสผ่าน', signIn: 'เข้าสู่ระบบ', signInErr: 'เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่าน', oauthSoon: 'การเข้าสู่ระบบนี้ยังไม่เปิดใช้งาน',
+  reauth: 'เพื่อความปลอดภัย กรุณาเข้าสู่ระบบใหม่ แล้วลบบัญชีภายใน 10 นาที', logMore: 'log เพิ่มอีก {n} เส้น', sendRate: 'อัตราส่ง', cfgErrT: 'แอปยังไม่ได้ตั้งค่า', cfgErrS: 'บิลด์นี้ไม่มีค่าเซิร์ฟเวอร์ กรุณาติดตั้งเวอร์ชันทางการ', syncErr: 'ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง', saveErr: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', blockErr: 'บล็อกไม่สำเร็จ ลองใหม่อีกครั้ง', reportErr: 'ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้ง',
   soonToast: 'เร็วๆ นี้', linkToast: 'เปิดหน้าเว็บ (ตัวอย่าง)',
 };
 

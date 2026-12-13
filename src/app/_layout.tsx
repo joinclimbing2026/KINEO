@@ -8,6 +8,10 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Toast } from '@/components/ui';
 import { useApp } from '@/lib/store';
+import { watchSession } from '@/lib/sync';
+import { CONFIG_ERROR } from '@/lib/supabase';
+import { Txt } from '@/components/ui';
+import { useT } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 
 export default function RootLayout() {
@@ -17,7 +21,13 @@ export default function RootLayout() {
   });
   const hydrated = useApp((s) => s.hydrated);
   const { c, dark } = useTheme();
+  const t = useT();
+  React.useEffect(() => watchSession(), []);
   if (!fontsLoaded || !hydrated) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (CONFIG_ERROR) {
+    // Release build without Supabase env: refuse to run (never fall back to demo data / demo OTP).
+    return <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 8 }}><Txt w={800} size={22} center>{t('cfgErrT')}</Txt><Txt color={c.ink2} center>{t('cfgErrS')}</Txt></View>;
+  }
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: c.bg }}>

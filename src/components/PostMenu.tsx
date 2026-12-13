@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, View } from 'react-native';
 import { Row, Txt } from './ui';
-import { blockUser as remoteBlock, reportPost } from '@/lib/auth';
+import { REMOTE, blockRemote, reportRoute } from '@/lib/remote';
 import { useT, type Key } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -17,13 +17,19 @@ export function PostMenu({ postId, userId, userName }: { postId: string; userId:
 
   const report = async (reason: (typeof REASONS)[number]) => {
     close();
-    await reportPost({ routeId: postId, reportedUserId: userId, reason });
+    if (REMOTE) {
+      const res = await reportRoute(postId, reason);
+      if (!res.ok && !/duplicate|unique/i.test(res.error ?? '')) { useApp.getState().showToast(t('reportErr')); return; }
+    }
     useApp.getState().markReported(postId);
     useApp.getState().showToast(t('reportThanks'));
   };
   const block = () => {
     close();
-    const doIt = async () => { await remoteBlock(userId); useApp.getState().blockUser(userId); useApp.getState().showToast(t('blockedToast')); };
+    const doIt = async () => {
+      if (REMOTE) { const res = await blockRemote(userId); if (!res.ok) { useApp.getState().showToast(t('blockErr')); return; } }
+      useApp.getState().blockUser(userId); useApp.getState().showToast(t('blockedToast'));
+    };
     if (Platform.OS === 'web') return void doIt();
     Alert.alert(t('blockT', { n: userName }), t('blockS'), [{ text: t('cancel'), style: 'cancel' }, { text: t('block'), style: 'destructive', onPress: doIt }]);
   };
