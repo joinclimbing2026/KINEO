@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Button, Chip, ErrorText, Field, Icon, Label, Row, Screen, TagFill, Toggle, TopBar, Txt } from '@/components/ui';
 import { CIRCUIT, CIRCUIT_TIERS, HOLD_TYPES, STYLE_GROUPS, type Status } from '@/lib/data';
 import { isClean } from '@/lib/contentFilter';
@@ -25,7 +25,9 @@ export default function LogRoute() {
   const [status, setStatus] = useState<Status>('sent');
   const [attempts, setAttempts] = useState(1);
   const [note, setNote] = useState('');
-  const [share, setShare] = useState(autoShare);
+  const pub = useApp((s) => s.settings.pub);
+  const [share, setShare] = useState(autoShare && pub); // private profile: share starts off even with auto-share on
+  const [makePublic, setMakePublic] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   const switchGym = (id: string) => {
@@ -45,6 +47,7 @@ export default function LogRoute() {
     const res = await useApp.getState().addRoute({ gymId, grade, hold, styles, holdTypes, status, attempts: status === 'flash' ? 1 : attempts, note: note.trim(), shared: share });
     setSaving(false);
     if (!res.ok || !res.route) return setErr(/content_not_allowed/.test(res.error ?? '') ? t('filterErr') : t('saveErr'));
+    if (share && makePublic && !pub) useApp.getState().setSettings({ pub: true }); // route saved as shared: now make the profile public
     router.replace({ pathname: '/celebrate', params: { id: res.route.id } });
   };
 
@@ -168,7 +171,11 @@ export default function LogRoute() {
       <Field value={note} onChangeText={setNote} placeholder={t('notePh')} multiline style={{ minHeight: 60, fontSize: 15, textAlignVertical: 'top' }} />
       <Row gap={12} style={{ padding: 14, borderRadius: 12, backgroundColor: c.card }}>
         <View style={{ flex: 1 }}><Txt w={600}>{t('shareFeed')}</Txt><Txt size={12} color={c.ink2}>{t('shareFeedS')}</Txt></View>
-        <Toggle on={share} onPress={() => setShare(!share)} />
+        <Toggle on={share} onPress={() => {
+          if (share) { setShare(false); setMakePublic(false); return; }
+          if (pub) { setShare(true); return; }
+          Alert.alert(t('shareDlgT'), t('shareDlgS'), [{ text: t('cancel'), style: 'cancel' }, { text: t('shareDlgOk'), onPress: () => { setShare(true); setMakePublic(true); } }]);
+        }} />
       </Row>
       {/* TODO(v2): clip upload (expo-image-picker / expo-camera → Supabase Storage). */}
     </Screen>

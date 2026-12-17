@@ -10,15 +10,35 @@ export type PeriodStats = {
   d: { tops: string; flash: string; days: string } | null;
 };
 
-/** [start, end) of the period containing `now`; week starts Monday (local time). */
+// Calendar in the device timezone. If the device timezone cannot be read, fall back to Asia/Bangkok (UTC+7, no DST).
+const BKK_OFFSET = 7 * 3600e3;
+function deviceTzKnown(): boolean {
+  try { return !!Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return false; }
+}
+let useDevice = deviceTzKnown();
+/** Test hook: force the fallback calendar. */
+export function _setTzFallback(fallback: boolean) { useDevice = !fallback; }
+type YMD = { y: number; m: number; d: number; dow: number };
+function ymd(t: number): YMD {
+  if (useDevice) { const x = new Date(t); return { y: x.getFullYear(), m: x.getMonth(), d: x.getDate(), dow: x.getDay() }; }
+  const x = new Date(t + BKK_OFFSET);
+  return { y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate(), dow: x.getUTCDay() };
+}
+/** Local midnight of y-m-d (day may overflow/underflow, e.g. d = 0 or 32). */
+function dayStart(y: number, m: number, d: number): number {
+  return useDevice ? new Date(y, m, d).getTime() : Date.UTC(y, m, d) - BKK_OFFSET;
+}
+/** Monday=0 .. Sunday=6 in the device timezone. */
+export function weekdayIndex(t: number): number { return (ymd(t).dow + 6) % 7; }
+
+/** [start, end) of the period containing `now`; week = Monday 00:00 to Sunday 23:59 (device timezone, fallback Asia/Bangkok). */
 export function periodRange(p: Period, now = new Date()): [number, number] {
-  const y = now.getFullYear(), m = now.getMonth();
+  const { y, m, d } = ymd(now.getTime());
   if (p === 'all') return [0, Infinity];
-  if (p === 'year') return [new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime()];
-  if (p === 'month') return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()];
-  const dow = (now.getDay() + 6) % 7; // Mon=0
-  const s = new Date(y, m, now.getDate() - dow);
-  return [s.getTime(), new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7).getTime()];
+  if (p === 'year') return [dayStart(y, 0, 1), dayStart(y + 1, 0, 1)];
+  if (p === 'month') return [dayStart(y, m, 1), dayStart(y, m + 1, 1)];
+  const dow = weekdayIndex(now.getTime());
+  return [dayStart(y, m, d - dow), dayStart(y, m, d - dow + 7)];
 }
 
 function previousRange(p: Period, now: Date): [number, number] {
@@ -27,7 +47,7 @@ function previousRange(p: Period, now: Date): [number, number] {
   return periodRange(p, prev);
 }
 
-const dayKey = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+const dayKey = (t: number) => { const x = ymd(t); return `${x.y}-${x.m}-${x.d}`; };
 const isTop = (r: Route) => r.status === 'sent' || r.status === 'flash';
 
 function agg(routes: Route[], [s, e]: [number, number]) {

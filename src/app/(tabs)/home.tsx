@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { Hold } from '@/components/Holds';
 import { PostCard } from '@/components/PostCard';
 import { Button, Card, Chip, GradeBadge, Icon, Row, Segmented, Txt } from '@/components/ui';
 import { USERS } from '@/lib/data';
-import { computeStats, periodRange } from '@/lib/stats';
+import { computeStats, periodRange, weekdayIndex } from '@/lib/stats';
 import { FLAGS } from '@/lib/flags';
 import { useT } from '@/lib/i18n';
 import { gymOf, useApp } from '@/lib/store';
@@ -112,8 +112,8 @@ function Me() {
     const [ws, we] = periodRange('week');
     const inW = routes.filter((r) => r.createdAt >= ws && r.createdAt < we);
     const base = [0, 0, 0, 0, 0, 0, 0];
-    inW.forEach((r) => { base[(new Date(r.createdAt).getDay() + 6) % 7] += 1; });
-    const today = (new Date().getDay() + 6) % 7;
+    inW.forEach((r) => { base[weekdayIndex(r.createdAt)] += 1; });
+    const today = weekdayIndex(Date.now());
     const st = computeStats(routes, 'week');
     return { base, today, total: inW.length, sent: st.tops, days: st.days, max: Math.max(...base, 1) };
   }, [routes]);
@@ -176,7 +176,12 @@ function Me() {
         {shown.length === 0 ? <View style={{ padding: 26, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.line }}><Txt center color={c.ink2}>{t('nothingHere')}</Txt></View> : null}
         {shown.map((r) => (
           <PostCard key={r.id} route={r} gym={gymOf(gyms, r.gymId)} name={profile.nickname} av={profile.avatar} mine
-            onPublish={() => { updateRoute(r.id, { shared: true }); useApp.getState().showToast(t('sharedToast')); }} />
+            onPublish={() => {
+              const st = useApp.getState();
+              const go = async (makePublic: boolean) => { if (await st.shareRoute(r.id, makePublic)) st.showToast(t('sharedToast')); };
+              if (st.settings.pub) void go(false);
+              else Alert.alert(t('shareDlgT'), t('shareDlgS'), [{ text: t('cancel'), style: 'cancel' }, { text: t('shareDlgOk'), onPress: () => void go(true) }]);
+            }} />
         ))}
       </View>
     </View>

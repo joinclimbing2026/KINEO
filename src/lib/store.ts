@@ -53,6 +53,8 @@ type State = {
   setProfile: (p: Partial<Profile>) => void;
   addRoute: (r: Omit<Route, 'id' | 'createdAt' | 'clips'>) => Promise<{ ok: boolean; route?: Route; error?: string }>;
   updateRoute: (id: string, p: Partial<Route>) => void;
+  /** Share an own route to the feed. With makePublic, pub=true and shared=true succeed or fail together. */
+  shareRoute: (id: string, makePublic?: boolean) => Promise<boolean>;
   finishOnboarding: () => Promise<void>;
   toggleCheer: (postId: string) => void;
   blockUser: (userId: string) => void;
@@ -131,6 +133,30 @@ export const useApp = create<State>()(
             }
           });
         }
+      },
+      shareRoute: async (id, makePublic = false) => {
+        const st = get();
+        const lang = st.settings.lang;
+        if (!st.routes.some((x) => x.id === id)) return false;
+        if (!st.settings.pub && !makePublic) return false; // never share silently while the profile is private
+        const apply = () => {
+          set({ routes: get().routes.map((r) => (r.id === id ? { ...r, shared: true } : r)), settings: makePublic ? { ...get().settings, pub: true } : get().settings });
+        };
+        if (!REMOTE) { apply(); return true; }
+        const uid = await remote.currentUserId();
+        if (!uid) { get().showToast(translate(lang, 'saveErr')); return false; }
+        if (makePublic) {
+          const a = await remote.saveMe(uid, st.profile, { ...st.settings, pub: true });
+          if (!a.ok) { get().showToast(translate(lang, 'saveErr')); return false; }
+        }
+        const b = await remote.patchRoute(id, { shared: true });
+        if (!b.ok) {
+          if (makePublic) await remote.saveMe(uid, st.profile, st.settings); // roll back pub
+          get().showToast(translate(lang, 'saveErr'));
+          return false;
+        }
+        apply();
+        return true;
       },
       toggleCheer: (postId) => {
         const on = !get().cheered[postId];
